@@ -74,6 +74,11 @@ void ar_log(uint32_t level, const char_t* log_tag, const char_t* file,
     char buf_temp[LOG_BUF_SIZE];
     char buf[LOG_BUF_SIZE];
 
+    /* Guard against prebuilt blobs (e.g. libmcs.so) using legacy 5-arg ar_log ABI */
+    if (!file || (unsigned long)fn < 0x10000UL || !format) {
+        return;
+    }
+
     va_start(ap, format);
     snprintf(buf_temp, LOG_BUF_SIZE, "%s:%s:%d %s", file, fn, ln, format);
     vsnprintf(buf, LOG_BUF_SIZE, buf_temp, ap);
